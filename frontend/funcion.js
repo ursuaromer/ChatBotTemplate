@@ -1,17 +1,27 @@
-document.querySelector('.chatbot-send').addEventListener('click', async () => {
-  const input = document.querySelector('.chatbot-input');
+// Función para mostrar mensajes
+function agregarMensaje(usuario, texto, tipo) {
+  const mensajes = document.querySelector(".chatbot-messages");
+  const msg = document.createElement("div");
+  msg.className = `message ${tipo}`;
+  msg.innerHTML = `<span class="username">${usuario}:</span> <span class="text">${texto}</span>`;
+  mensajes.appendChild(msg);
+  mensajes.scrollTop = mensajes.scrollHeight;
+}
+
+// Función para enviar el mensaje
+async function enviarMensaje() {
+  const input = document.querySelector(".chatbot-input");
   const message = input.value.trim();
-  
-  if (message !== '') {
-    agregarMensaje('Tú', message, 'sent');
-    input.value = '';
+
+  if (message !== "") {
+    agregarMensaje("Tú", message, "sent");
+    input.value = "";
 
     try {
-      //  Llamada  al backend
-      const res = await fetch('http://localhost:3000/api/chat', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ message })
+      const res = await fetch("http://localhost:3000/api/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ message }),
       });
 
       if (!res.ok) {
@@ -19,24 +29,29 @@ document.querySelector('.chatbot-send').addEventListener('click', async () => {
       }
 
       const data = await res.json();
-      const reply = data.reply || 'No se obtuvo respuesta del modelo.';
-
-      agregarMensaje('Bot', reply, 'received');
-
+      const reply = data.reply || "No se obtuvo respuesta del modelo.";
+      agregarMensaje("Bot", reply, "received");
     } catch (error) {
-      console.error('Error al contactar con el servidor:', error);
-      agregarMensaje('Bot', '⚠️ Ocurrió un error al conectar con la IA.', 'received');
+      console.error("Error al contactar con el servidor:", error);
+      agregarMensaje(
+        "Bot",
+        "⚠️ Ocurrió un error al conectar con la IA.",
+        "received"
+      );
     }
   }
-});
-
-
-// Función para mostrar mensajes
-function agregarMensaje(usuario, texto, tipo) {
-  const mensajes = document.querySelector('.chatbot-messages');
-  const msg = document.createElement('div');
-  msg.className = `message ${tipo}`;
-  msg.innerHTML = `<span class="username">${usuario}:</span> <span class="text">${texto}</span>`;
-  mensajes.appendChild(msg);
-  mensajes.scrollTop = mensajes.scrollHeight;
 }
+
+// Evento click al botón enviar
+document
+  .querySelector(".chatbot-send")
+  .addEventListener("click", enviarMensaje);
+
+// Evento Enter en el input
+document
+  .querySelector(".chatbot-input")
+  .addEventListener("keydown", function (e) {
+    if (e.key === "Enter") {
+      enviarMensaje();
+    }
+  });
