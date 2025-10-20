@@ -25,8 +25,9 @@ app.post("/api/chat", async (req, res) => {
         "HTTP-Referer": "http://localhost:3000",
         "X-Title": "Mi Chatbot IA"
       },  
+      // Elegir el modelo de IA
       body: JSON.stringify({
-         model: "openai/gpt-4o", // modelo gratuito recomendado
+         model: "openai/gpt-4o", // modelo de IA
         messages: [
           { role: "system", content: "Eres un asistente amigable que responde en español." },
           { role: "user", content: userMessage }
@@ -34,10 +35,10 @@ app.post("/api/chat", async (req, res) => {
       })
     });
 
-    const data = await response.json();
+    const data = await response.json();//almacena el resulset
     const reply = data.choices?.[0]?.message?.content || "Lo siento, no tengo respuesta.";
 
-    res.json({ reply });
+    res.json({ reply });//Devuelve un en un json la información
   } catch (error) {
     console.error("Error:", error);
     res.status(500).json({ error: "Ocurrió un error al procesar tu solicitud." });
